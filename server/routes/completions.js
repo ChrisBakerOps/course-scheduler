@@ -2,8 +2,7 @@ const express = require('express')
 const router = express.Router()
 const pool = require('../util/database')
 const { getCoursesWithPrereqs, replaceCompletions } = require('../util/courseData')
-
-const USER_ID = 1 // M3: replaced by the logged-in user's id
+const authenticateToken = require('../util/authenticateToken')
 
 const isValidCompletionSet = (courses, completed) => {
     return completed.every(id => {
@@ -12,11 +11,11 @@ const isValidCompletionSet = (courses, completed) => {
     })
 }
 
-router.get('/completions', async (req, res) => {
+router.get('/completions', authenticateToken, async (req, res) => {
+    const userId = req.user.id
     try {
         const [rows] = await pool.query(
-            'SELECT course_id FROM completions WHERE user_id = ? ORDER BY course_id',
-            [USER_ID]
+            'SELECT course_id FROM completions WHERE user_id = ?', [userId]
         )
         res.json(rows.map(r => r.course_id))
     } catch (err) {
@@ -24,19 +23,21 @@ router.get('/completions', async (req, res) => {
     }
 })
 
-router.put('/completions', async (req, res) => {
+router.put('/completions', authenticateToken, async (req, res) => {
+    const userId    = req.user.id
+    const courseIds = req.body
     try {
-        if (!Array.isArray(req.body) || !req.body.every(Number.isInteger)) {
+        if (!Array.isArray(courseIds) || !courseIds.every(Number.isInteger)) {
             return res.status(400).json({ error: 'Send an array of course ids' })
         }
-        const completed = [...new Set(req.body)]
+        const completed = [...new Set(courseIds)]
 
         const courses = await getCoursesWithPrereqs(pool)
         if (!isValidCompletionSet(courses, completed)) {
             return res.status(400).json({ error: 'A completed course is missing a prerequisite' })
         }
 
-        await replaceCompletions(pool, USER_ID, completed)
+        await replaceCompletions(pool, userId, completed)
         res.json(completed.sort((a, b) => a - b))
     } catch (err) {
         res.status(500).json({ error: err.message })

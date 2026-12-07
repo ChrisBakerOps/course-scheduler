@@ -6,19 +6,31 @@ function useFetch(url){
     const [error, setError] = useState(null)
 
     useEffect(() => {
-        fetch(url)
-            .then(res => {
-                if (!res.ok) throw Error("Could not fetch data")
-                return res.json()
+        async function fetchData()
+        {
+            const token = localStorage.getItem('accessToken')
+            const res = await fetch(url, {
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(token ? { Authorization: `Bearer ${token}` } : {})
+                }
             })
-            .then(result => {
-                setData(result)
-                setIsPending(false)
-            })
-            .catch(err => {
-                setError(err.message)
-                setIsPending(false)
-            })
+
+            fetch(url)
+                .then(res => {
+                    if (!res.ok) throw Error("Could not fetch data")
+                    return res.json()
+                })
+                .then(result => {
+                    setData(result)
+                    setIsPending(false)
+                })
+                .catch(err => {
+                    setError(err.message)
+                    setIsPending(false)
+                })
+        }
+        fetchData()
     }, [url])
 
     return {data, isPending, error}

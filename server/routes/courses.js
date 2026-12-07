@@ -3,6 +3,7 @@ const router = express.Router()
 const pool = require('../util/database')
 const { getCoursesWithPrereqs } = require('../util/courseData')
 const validateCourse = require('../util/validateCourse')
+const authenticateToken = require('../util/authenticateToken')
 
 async function savePrereqs(courseId, prerequisites) {
     for (const prereqId of prerequisites) {
@@ -31,7 +32,7 @@ router.get('/courses/:id', async (req, res) => {
     }
 })
 
-router.post('/courses', async (req, res) => {
+router.post('/courses', authenticateToken, async (req, res) => {
     try {
         const problem = validateCourse(req.body)
         if (problem) return res.status(400).json({ error: problem })
@@ -51,7 +52,7 @@ router.post('/courses', async (req, res) => {
     }
 })
 
-router.put('/courses/:id', async (req, res) => {
+router.put('/courses/:id', authenticateToken, async (req, res) => {
     try {
         const problem = validateCourse(req.body)
         if (problem) return res.status(400).json({ error: problem })
@@ -77,7 +78,7 @@ router.put('/courses/:id', async (req, res) => {
     }
 })
 
-router.delete('/courses/:id', async (req, res) => {
+router.delete('/courses/:id', authenticateToken, async (req, res) => {
     try {
         const course = await getCoursesWithPrereqs(pool, req.params.id)
         if (!course) return res.status(404).json({ error: 'Course not found' })

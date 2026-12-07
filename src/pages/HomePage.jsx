@@ -62,7 +62,10 @@ function HomePage(){
         try {
             const res = await fetch(`${BASE_URL}/api/completions`, {
                 method: 'PUT',
-                headers: {'Content-Type': 'application/json'},
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${localStorage.getItem('accessToken')}`
+                },
                 body: JSON.stringify(completed)
             })
             const result = await res.json()

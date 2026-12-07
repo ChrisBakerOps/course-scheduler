@@ -1,4 +1,5 @@
 import {useState} from "react";
+import {useNavigate} from "react-router-dom";
 
 const AUTH_URL = import.meta.env.VITE_AUTH_URL
 
@@ -7,6 +8,7 @@ export default function RegisterPage()
     const [userName, setUserName] = useState('')
     const [password, setPassword] = useState('')
     const [error,    setError]    = useState(null)
+    const navigate = useNavigate()
 
     async function handleSubmit(e) {
         e.preventDefault()
@@ -25,7 +27,7 @@ export default function RegisterPage()
 
     return (
         <div className="container mt-5" style={{ maxWidth: 400 }}>
-            <h2>Login</h2>
+            <h2>Register</h2>
             {error && <div className="alert alert-danger">{error}</div>}
             <form onSubmit={handleSubmit}>
                 <div className="mb-3">
@@ -39,7 +41,7 @@ export default function RegisterPage()
                            onChange={e => setPassword(e.target.value)} />
                 </div>
                 <button type="submit" className="btn btn-primary w-100">
-                    Log In
+                    Register
                 </button>
             </form>
         </div>

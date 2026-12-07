@@ -1,4 +1,5 @@
 import {useState} from "react";
+import {useNavigate} from "react-router-dom";
 
 const AUTH_URL = import.meta.env.VITE_AUTH_URL
 
@@ -7,6 +8,7 @@ export default function LoginPage()
     const [userName, setUserName] = useState('')
     const [password, setPassword] = useState('')
     const [error,    setError]    = useState(null)
+    const navigate = useNavigate()
 
     async function handleSubmit(e) {
         e.preventDefault()

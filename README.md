@@ -1,71 +1,79 @@
 # Aurora CS Course Scheduler
 
-A React app that lists the Aurora CS course catalog, tracks which courses a student has completed, and enforces prerequisites. CSC3700, Milestone 2 (React + Node/Express + MySQL).
-
-Authors: Christopher Baker and Aidan Murphy
-
-## How it works
-
-- **Front end:** React + Vite + Bootstrap, at http://localhost:5173
-- **API:** Node + Express + mysql2, at http://localhost:3000
-- **Database:** MySQL. Course data and completion state are stored in the database.
-
-## Requirements
-
-Node.js and npm installed, and access to a MySQL database.
+CSC3700 Final Milestone. Authors: Christopher Baker and Aidan Murphy.
 
 ## Setup
 
-### 1. Clone the repository
+1. Clone and check out the branch:
 
 ```
 git clone https://github.com/ChrisBakerOps/course-scheduler
 cd course-scheduler
+git checkout milestone3
 ```
 
-### 2. Create the server `.env` file
+2. Generate the shared secret and copy the output:
 
 ```
-cp server/.env.example server/.env
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-Open `server/.env` and fill in your database values:
+3. Create `auth-server/.env` (`cp auth-server/.env.example auth-server/.env`):
 
 ```
-PORT=3000
-DB_HOST=your_database_host
-DB_USER=your_database_user
-DB_PASSWORD=your_database_password
-DB_NAME=your_database_name
+PORT=3001
+DB_HOST=
+DB_USER=
+DB_PASSWORD=
+DB_NAME=
 CLIENT_ORIGIN=http://localhost:5173
+ACCESS_TOKEN_SECRET=<the secret>
 ```
 
-### 3. Create the client `.env` file
+4. Create `server/.env` (`cp server/.env.example server/.env`):
 
 ```
-cp .env.example .env
+PORT=3002
+DB_HOST=
+DB_USER=
+DB_PASSWORD=
+DB_NAME=
+CLIENT_ORIGIN=http://localhost:5173
+ACCESS_TOKEN_SECRET=<the same secret>
 ```
 
-It should contain:
+5. Create the root `.env` (`cp .env.example .env`):
 
 ```
-VITE_API_BASE_URL=http://localhost:3000
+VITE_API_BASE_URL=http://localhost:3002
+VITE_AUTH_URL=http://localhost:3001
 ```
 
-### 4. Create and fill the database
+6. Run these SQL files on the database, in order:
 
-Run these two scripts against your database, in this order:
+```
+server/sql/schema.sql
+server/sql/seed.sql
+server/sql/migration.sql
+```
 
-1. `server/sql/schema.sql` (creates the tables)
-2. `server/sql/seed.sql` (loads courses, prerequisites, one user, and sample completions)
+7. Seed the users (`student1`, `student2`, `student3`, password `password123`):
 
-Check: the tables should hold 10 courses, 10 prerequisite rows, 1 user, and 2 completions.
+```
+cd auth-server
+npm install
+node util/seed.js
+```
 
-## Run the project
+## Run
 
-You need two terminals open at the same time.
+Three terminals:
 
-**Terminal 1: start the server**
+```
+cd auth-server
+npm install
+node server.js
+```
 
 ```
 cd server
@@ -73,29 +81,13 @@ npm install
 npm run dev
 ```
 
-You should see `Server started on http://localhost:3000`.
-
-**Terminal 2: start the client** (from the project root)
-
 ```
 npm install
 npm run dev
 ```
 
-Then open http://localhost:5173 in your browser.
+Open http://localhost:5173 and log in as `student1` / `password123`.
 
-## Testing the API
+## Tests
 
-Open `server/requests.http` in WebStorm and run the requests. It has a request for every route, plus the error cases (404, 400 on a bad course, and 400 on a completions list that breaks a prerequisite).
-
-## API routes
-
-| Method | Route | Purpose |
-|--------|-------|---------|
-| GET | /api/courses | All courses with prerequisites |
-| GET | /api/courses/:id | One course |
-| POST | /api/courses | Create a course |
-| PUT | /api/courses/:id | Update a course and its prerequisites |
-| DELETE | /api/courses/:id | Delete a course |
-| GET | /api/completions | Completed course ids |
-| PUT | /api/completions | Replace the completed list (server checks prerequisites) |
+Run `server/requests.http` in WebStorm, top to bottom.
